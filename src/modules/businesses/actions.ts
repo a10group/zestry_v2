@@ -4,7 +4,7 @@ import { getAuthContext, requireBusinessContext } from "@/server/auth/context";
 import {
   businessInfoSchema,
   locationTaxSchema,
-} from "@/modules/businesses/schema";
+} from "@/modules/businesses/schemas";
 import { createBusinessWithOwner } from "@/modules/businesses/create-business";
 import { redirect } from "next/navigation";
 import { saveLocationAndTax } from "@/modules/businesses/save-location-tax";

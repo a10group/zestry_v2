@@ -1,13 +1,15 @@
 // Phase 1 gate: role keys -> areas. The attribute-based engine replaces this later.
+import { can, Permission } from "@/modules/authorization/permissions";
+
 export type Area = "admin" | "pos";
 
-const AREA_ROLES: Record<Area, readonly string[]> = {
-  admin: ["OWNER", "MANAGER"],
-  pos: ["OWNER", "MANAGER", "CASHIER"],
+const AREA_PERMISSION: Record<Area, Permission> = {
+  admin: "admin.access",
+  pos: "pos.use",
 };
 
 export function canAccess(roleKeys: string[], area: Area) {
-  return roleKeys.some((r) => AREA_ROLES[area].includes(r));
+  return can(roleKeys, AREA_PERMISSION[area]);
 }
 
 // Where a person lands first. Null means nop known role, so no access at all.

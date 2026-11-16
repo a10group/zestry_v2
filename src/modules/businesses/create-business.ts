@@ -1,4 +1,4 @@
-import { BusinessInfo } from "@/modules/businesses/schema";
+import { BusinessInfo } from "@/modules/businesses/schemas";
 import { db } from "@/server/db";
 import { toE164 } from "@/lib/phone";
 

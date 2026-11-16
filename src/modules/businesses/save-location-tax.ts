@@ -1,4 +1,4 @@
-import { LocationTax } from "@/modules/businesses/schema";
+import { LocationTax } from "@/modules/businesses/schemas";
 import { db } from "@/server/db";
 
 export async function saveLocationAndTax(businessId: string, d: LocationTax) {

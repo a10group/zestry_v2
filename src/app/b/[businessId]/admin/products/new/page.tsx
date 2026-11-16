@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { db } from "@/server/db";
-import { requireArea } from "@/server/auth/guards";
+import { requirePermission } from "@/server/auth/guards";
 import { ProductForm } from "@/components/products/product-form";
 
 export const instant = false;
@@ -11,7 +11,7 @@ export default async function NewProductPage({
   params: Promise<{ businessId: string }>;
 }) {
   const { businessId } = await params;
-  const { business } = await requireArea(businessId, "admin");
+  const { business } = await requirePermission(businessId, "product.manage");
 
   const cats = await db.productCategory.findMany({
     where: { businessId: business.id, isActive: true },

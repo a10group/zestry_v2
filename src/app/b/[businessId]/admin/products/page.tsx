@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { db } from "@/server/db";
-import { requireArea } from "@/server/auth/guards";
+import { requirePermission } from "@/server/auth/guards";
 
 export const instant = false;
 
@@ -11,7 +11,7 @@ export default async function ProductsPage({
   params: Promise<{ businessId: string }>;
 }) {
   const { businessId } = await params;
-  const { business } = await requireArea(businessId, "admin");
+  const { business } = await requirePermission(businessId, "product.manage");
   const restaurant = business.vertical === "RESTAURANT";
 
   return (
@@ -65,19 +65,21 @@ async function ProductList({ businessId }: { businessId: string }) {
   return (
     <ul className="space-y-2">
       {products.map((p) => (
-        <li
-          key={p.id}
-          className="flex items-center justify-between rounded-lg border p-3"
-        >
-          <div>
-            <p className="font-medium">{p.name}</p>
-            <p className="text-sm text-neutral-600">
-              {p.productCategory?.name ?? "No category"}
+        <li key={p.id}>
+          <Link
+            href={`/b/${businessId}/admin/products/${p.id}`}
+            className="flex items-center justify-between rounded-lg border p-3"
+          >
+            <div>
+              <p className="font-medium">{p.name}</p>
+              <p className="text-sm text-neutral-600">
+                {p.productCategory?.name ?? "No category"}
+              </p>
+            </div>
+            <p className="text-sm">
+              {biz?.currency} {p.price.toFixed(2)}
             </p>
-          </div>
-          <p className="text-sm">
-            {biz?.currency} {p.price.toFixed(2)}
-          </p>
+          </Link>
         </li>
       ))}
     </ul>

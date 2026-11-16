@@ -3,6 +3,7 @@ import { primaryRoleLabel } from "@/modules/authorization/roles";
 import Link from "next/link";
 import { getReadiness } from "@/modules/businesses/readiness";
 import { Suspense } from "react";
+import { can } from "@/modules/authorization/permissions";
 
 async function AdminHomeContent({
   params,
@@ -32,12 +33,15 @@ async function AdminHomeContent({
           </ul>
         </section>
       )}
-      <Link
-        href={`/b/${business.id}/admin/products`}
-        className="block rounded-lg border p-3 text-sm"
-      >
-        {business.vertical === "RESTAURANT" ? "Menu" : "Products"}
-      </Link>
+      {can(roleKeys, "product.manage") && (
+        <Link
+          href={`/b/${business.id}/admin/products`}
+          className="block rounded-lg border p-3 text-sm"
+        >
+          {business.vertical === "RESTAURANT" ? "Menu" : "Products"}
+        </Link>
+      )}
+
       <Link href="/hub?all=1" className="text-sm underline">
         Switch business
       </Link>

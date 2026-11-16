@@ -1,33 +1,59 @@
 "use client";
 
 import { useActionState } from "react";
-import { createProductAction } from "@/modules/products/actions";
+import {
+  createProductAction,
+  updateProductAction,
+} from "@/modules/products/actions";
 
 const field = "w-full rounded-lg border px-3 py-2";
+
+export type ProductInitial = {
+  id: string;
+  name: string;
+  price: string;
+  categoryName: string;
+  sku: string;
+  cost: string;
+  trackStock: boolean;
+};
 
 export function ProductForm({
   businessId,
   vertical,
   categories,
+  initial,
+  mode,
 }: {
   businessId: string;
   vertical: "RESTAURANT" | "RETAIL";
   categories: string[];
+  initial?: ProductInitial;
+  mode?: "onboarding";
 }) {
-  const [state, action, pending] = useActionState(createProductAction, null);
+  const [state, action, pending] = useActionState(
+    initial ? updateProductAction : createProductAction,
+    null,
+  );
   const restaurant = vertical === "RESTAURANT";
 
   return (
     <form action={action} className="space-y-3">
       <input type="hidden" name="businessId" value={businessId} />
+      {mode === "onboarding" && (
+        <input type="hidden" name="mode" value="onboarding" />
+      )}
+      {initial && <input type="hidden" name="productId" value={initial.id} />}
       <input
         name="name"
+        defaultValue={initial?.name}
         placeholder={restaurant ? "Item name" : "Product name"}
         className={field}
         required
       />
       <input
         name="price"
+        defaultValue={initial?.price}
         inputMode="decimal"
         placeholder="Price"
         className={field}
@@ -35,6 +61,7 @@ export function ProductForm({
       />
       <input
         name="categoryName"
+        defaultValue={initial?.categoryName}
         list="cats"
         placeholder="Category (optional)"
         className={field}
@@ -47,16 +74,26 @@ export function ProductForm({
 
       {!restaurant && (
         <>
-          <input name="sku" placeholder="SKU (optional)" className={field} />
+          <input
+            name="sku"
+            defaultValue={initial?.sku}
+            placeholder="SKU (optional)"
+            className={field}
+          />
           <input
             name="cost"
+            defaultValue={initial?.cost}
             inputMode="decimal"
             placeholder="Cost (optional)"
             className={field}
           />
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="trackStock" defaultChecked /> Track
-            stock
+            <input
+              type="checkbox"
+              name="trackStock"
+              defaultChecked={initial ? initial.trackStock : true}
+            />{" "}
+            Track stock
           </label>
         </>
       )}

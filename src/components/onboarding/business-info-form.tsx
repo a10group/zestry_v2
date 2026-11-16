@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useActionState } from "react";
-import { createBusinessAction } from "@/modules/businesses/action";
+import { createBusinessAction } from "@/modules/businesses/actions";
 import { COUNTRIES } from "@/modules/businesses/countries";
 
 const field =
