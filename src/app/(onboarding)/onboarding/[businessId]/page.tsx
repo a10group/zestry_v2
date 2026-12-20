@@ -30,7 +30,7 @@ async function OnboardingPageContent({
       }),
       db.productCategory.findMany({
         where: { businessId: business.id, isActive: true },
-        orderBy: { name: "asc" },
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
         select: { name: true },
       }),
       db.business.findUnique({

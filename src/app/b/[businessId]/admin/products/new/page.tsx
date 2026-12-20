@@ -15,7 +15,7 @@ export default async function NewProductPage({
 
   const cats = await db.productCategory.findMany({
     where: { businessId: business.id, isActive: true },
-    orderBy: { name: "asc" },
+    orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
     select: { name: true },
   });
   const restaurant = business.vertical === "RESTAURANT";

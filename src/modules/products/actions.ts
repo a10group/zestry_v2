@@ -6,6 +6,7 @@ import { requirePermission } from "@/server/auth/guards";
 import type { FormState } from "@/modules/businesses/actions";
 import { productSchema } from "./schemas";
 import { requireBusinessContext } from "@/server/auth/context";
+import { revalidatePath } from "next/cache";
 
 type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0];
 
@@ -14,13 +15,21 @@ function val(f: FormData, key: string) {
   return v === "" ? undefined : v;
 }
 
-// "Mains" and "mains" are the same category.
+// "Mains" and "mains" are the same category. A hidden one can be brought back.
 async function resolveCategoryId(tx: Tx, businessId: string, name: string) {
   const existing = await tx.productCategory.findFirst({
     where: { businessId, name: { equals: name, mode: "insensitive" } },
-    select: { id: true },
+    select: { id: true, isActive: true },
   });
-  if (existing) return existing.id;
+  if (existing) {
+    if (!existing.isActive) {
+      await tx.productCategory.update({
+        where: { id: existing.id },
+        data: { isActive: true },
+      });
+    }
+    return existing.id;
+  }
   const created = await tx.productCategory.create({
     data: { businessId, name },
     select: { id: true },
@@ -157,4 +166,19 @@ export async function hideProductAction(formData: FormData): Promise<void> {
     data: { isActive: false },
   });
   redirect(`/b/${business.id}/admin/products`);
+}
+
+// Daily "sold out" switch. Separate from hiding: the item stays on the menu.
+export async function setAvailabilityAction(formData: FormData): Promise<void> {
+  const businessId = String(formData.get("businessId") ?? "");
+  const productId = String(formData.get("productId") ?? "");
+  const available = formData.get("available") === "true";
+  const { business } = await requirePermission(businessId, "product.manage");
+
+  await db.product.updateMany({
+    where: { id: productId, businessId: business.id, isActive: true },
+    data: { isAvailable: available },
+  });
+
+  revalidatePath(`b/${business.id}/admin/products`);
 }
