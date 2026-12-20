@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useActionState } from "react";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { createBusinessAction } from "@/modules/businesses/actions";
 import { COUNTRIES } from "@/modules/businesses/countries";
+import Link from "next/link";
 
 const labelClass = "block text-xs font-medium text-neutral-300 mb-1.5";
 const fieldClass =
@@ -49,6 +50,16 @@ export function BusinessInfoForm() {
         <div className="h-1 rounded-full bg-[#1E312B]" />
         <div className="h-1 rounded-full bg-[#1E312B]" />
       </div>
+
+      <p className="pt-1 text-xs text-neutral-400">
+        <Link
+          href="/hub?all=1"
+          className="inline-flex  gap-1 font-medium text-neutral-400 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to hub
+        </Link>
+      </p>
 
       <div className="mb-6">
         <h1 className="text-xl font-semibold text-white">
