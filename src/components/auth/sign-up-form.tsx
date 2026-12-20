@@ -138,7 +138,7 @@ export function SignUpForm() {
       </div>
 
       {step === "code" ? (
-        <form onSubmit={onVerify} className="space-y-4">
+        <form key="signup-code" onSubmit={onVerify} className="space-y-4">
           <div>
             <h1 className="text-xl font-semibold text-white">
               Verify your {channel === "email" ? "email" : "phone"}
@@ -158,6 +158,7 @@ export function SignUpForm() {
               name="code"
               inputMode="numeric"
               autoComplete="one-time-code"
+              autoFocus={true}
               maxLength={6}
               placeholder="000000"
               className={`${fieldClass} text-center text-base font-medium tracking-[0.25em]`}
@@ -214,7 +215,7 @@ export function SignUpForm() {
           </div>
         </form>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form key="signup-form" onSubmit={onSubmit} className="space-y-4">
           <div>
             <h1 className="text-xl font-semibold text-white">
               Create your account

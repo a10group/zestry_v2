@@ -149,7 +149,11 @@ export function ForgotPasswordForm() {
       </div>
 
       {step === "password" ? (
-        <form onSubmit={onSubmitPassword} className="space-y-4">
+        <form
+          key="forgot-password"
+          onSubmit={onSubmitPassword}
+          className="space-y-4"
+        >
           <div>
             <h1 className="text-xl font-semibold text-white">
               Choose a new password
@@ -234,7 +238,7 @@ export function ForgotPasswordForm() {
           </button>
         </form>
       ) : step === "code" ? (
-        <form onSubmit={onVerify} className="space-y-4">
+        <form key="forgot-code" onSubmit={onVerify} className="space-y-4">
           <div>
             <h1 className="text-xl font-semibold text-white">Enter the code</h1>
             <p className="mt-1 text-sm text-neutral-400">
@@ -309,7 +313,7 @@ export function ForgotPasswordForm() {
           </div>
         </form>
       ) : (
-        <form onSubmit={onIdentify} className="space-y-4">
+        <form key="forgot-identify" onSubmit={onIdentify} className="space-y-4">
           <p className="pt-1 text-xs text-neutral-400">
             <Link
               href="/sign-in"

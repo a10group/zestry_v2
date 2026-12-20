@@ -151,7 +151,7 @@ export function SignInForm() {
       </div>
 
       {step === "verify" ? (
-        <form onSubmit={onVerify} className="space-y-4">
+        <form key="verify-form" onSubmit={onVerify} className="space-y-4">
           <div>
             <h1 className="text-xl font-semibold text-white">
               Verify this device
@@ -170,6 +170,7 @@ export function SignInForm() {
               Verification code
             </label>
             <input
+              key="verify-code"
               id="code"
               name="code"
               inputMode="numeric"
@@ -177,6 +178,7 @@ export function SignInForm() {
               maxLength={6}
               placeholder="000000"
               className={`${fieldClass} tracking-[0.25em] text-center text-base font-medium`}
+              autoFocus
               required
             />
           </div>
@@ -233,7 +235,7 @@ export function SignInForm() {
           </div>
         </form>
       ) : (
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form key="credentials-form" onSubmit={onSubmit} className="space-y-4">
           <div>
             <h1 className="text-xl font-semibold text-white">Welcome back</h1>
             <p className="mt-1 text-sm text-neutral-400">
