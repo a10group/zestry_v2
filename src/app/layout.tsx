@@ -37,7 +37,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} min-h-screen antialiased`}>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-[#0B0F0E]">
         <ClerkProvider>{children}</ClerkProvider>
       </body>
     </html>
