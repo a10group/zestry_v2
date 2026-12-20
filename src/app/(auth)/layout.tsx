@@ -26,10 +26,8 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="max-w-md w-full p-6 bg-white rounded-lg shadow-md">
-        {children}
-      </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#0B0F0E] px-4 py-8">
+      {children}
     </div>
   );
 }
