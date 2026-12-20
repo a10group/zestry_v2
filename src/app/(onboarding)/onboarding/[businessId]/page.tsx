@@ -74,6 +74,16 @@ async function OnboardingPageContent({
             <div className="h-1 rounded-full bg-lime-400" />
           </div>
 
+          <p className="mt-4 text-xs">
+            <Link
+              href="/hub?all=1"
+              className="inline-flex gap-1 font-medium text-neutral-400 transition-colors hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to hub
+            </Link>
+          </p>
+
           <div className="mb-5">
             <h1 className="text-xl font-semibold text-white">
               {restaurant
@@ -127,16 +137,6 @@ async function OnboardingPageContent({
               {items.length > 0 ? "Finish setup" : "Skip for now"}
             </button>
           </form>
-
-          <p className="mt-4 text-center text-xs">
-            <Link
-              href="/hub?all=1"
-              className="inline-flex items-center gap-1 font-medium text-neutral-400 transition-colors hover:text-white"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              Back to hub
-            </Link>
-          </p>
         </div>
       </main>
     );
