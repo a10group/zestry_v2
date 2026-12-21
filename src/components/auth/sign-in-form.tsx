@@ -13,7 +13,7 @@ const labelClass = "block text-xs font-medium text-neutral-300 mb-1.5";
 const fieldClass =
   "w-full rounded-lg border border-[#243831] bg-[#0D1412] px-3.5 py-3 text-sm text-white placeholder:text-neutral-500 transition-colors focus:border-lime-400 focus:outline-none focus:ring-2 focus:ring-lime-400/20";
 
-export function SignInForm() {
+export function SignInForm({ next = "/hub" }: { next?: string }) {
   const { signIn, fetchStatus } = useSignIn();
   const router = useRouter();
   const [step, setStep] = React.useState<"credentials" | "verify">(
@@ -34,7 +34,7 @@ export function SignInForm() {
   async function finish() {
     await signIn.finalize({
       navigate: ({ decorateUrl }) => {
-        const url = decorateUrl("/hub");
+        const url = decorateUrl(next);
         if (url.startsWith("http")) window.location.href = url;
         else router.push(url);
       },
@@ -318,7 +318,7 @@ export function SignInForm() {
           <p className="pt-1 text-center text-xs text-neutral-400">
             New to Zestry?{" "}
             <Link
-              href="/sign-up"
+              href={`/sign-up?next=${encodeURIComponent(next)}`}
               className="font-medium text-lime-400 hover:text-lime-300 transition-colors"
             >
               Create an account

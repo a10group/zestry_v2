@@ -1,5 +1,6 @@
 import { SignUpForm } from "@/components/auth/sign-up-form";
 import { Metadata } from "next";
+import { safeNext } from "@/lib/safe-next";
 
 export const metadata: Metadata = {
   title: "Create Account | Zestry",
@@ -11,6 +12,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
-  return <SignUpForm />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+  return <SignUpForm next={safeNext(next)} />;
 }

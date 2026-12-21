@@ -1,4 +1,5 @@
 import { SignInForm } from "@/components/auth/sign-in-form";
+import { safeNext } from "@/lib/safe-next";
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -11,6 +12,11 @@ export const metadata: Metadata = {
   },
 };
 
-export default function Page() {
-  return <SignInForm />;
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const { next } = await searchParams;
+  return <SignInForm next={safeNext(next)} />;
 }

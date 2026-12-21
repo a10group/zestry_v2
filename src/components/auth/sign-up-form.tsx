@@ -15,7 +15,7 @@ const fieldClass =
 const primaryButtonClass =
   "flex w-full items-center justify-center gap-2 rounded-lg bg-lime-400 px-4 py-3 text-sm font-semibold text-[#0B0F0E] transition-colors hover:bg-lime-300 disabled:opacity-50";
 
-export function SignUpForm() {
+export function SignUpForm({ next = "/hub" }: { next?: string }) {
   const { signUp, fetchStatus } = useSignUp();
   const router = useRouter();
   const [step, setStep] = React.useState<"form" | "code">("form");
@@ -111,7 +111,7 @@ export function SignUpForm() {
       if (signUp.status === "complete") {
         await signUp.finalize({
           navigate: ({ decorateUrl }) => {
-            const url = decorateUrl("/hub");
+            const url = decorateUrl(next);
             if (url.startsWith("http")) window.location.href = url;
             else router.push(url);
           },
@@ -386,7 +386,7 @@ export function SignUpForm() {
           <p className="pt-1 text-center text-xs text-neutral-400">
             Already have an account?{" "}
             <Link
-              href="/sign-in"
+              href={`/sign-in?next=${encodeURIComponent(next)}`}
               className="font-medium text-lime-400 transition-colors hover:text-lime-300"
             >
               Sign in
