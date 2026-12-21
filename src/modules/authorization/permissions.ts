@@ -3,6 +3,7 @@ export const PERMISSIONS = [
   "admin.access", // enter the back-office workspace
   "pos.use", // enter the till workspace
   "product.manage",
+  "team.manage", // invite, change and disable staff
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

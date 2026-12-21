@@ -41,6 +41,14 @@ async function AdminHomeContent({
           {business.vertical === "RESTAURANT" ? "Menu" : "Products"}
         </Link>
       )}
+      {can(roleKeys, "team.manage") && (
+        <Link
+          href={`/b/${business.id}/admin/team`}
+          className="block rounded-lg border p-3 text-sm"
+        >
+          Team
+        </Link>
+      )}
 
       <Link href="/hub?all=1" className="text-sm underline">
         Switch business

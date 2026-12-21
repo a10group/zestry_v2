@@ -121,6 +121,12 @@ enum MembershipStatus {
   DISABLED
 }
 
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REVOKED
+}
+
 // ---------------------------------------------------------------------------
 // Tenant / Auth / Billing (Phase 1)
 // ---------------------------------------------------------------------------
@@ -172,6 +178,7 @@ model Business {
   sites           Site[]
   memberships     Membership[]
   roleAssignments RoleAssignment[]
+  StaffInvitation StaffInvitation[]
 
   @@index([status, updatedAt])
   @@map("businesses")
@@ -213,8 +220,11 @@ model User {
   stockMovements   StockMovement[] @relation("StockMovementCreatedBy")
   expensesRecorded Expense[]       @relation("ExpenseCreatedBy")
 
-  externalIdentities ExternalIdentity[]
-  memberships        Membership[]
+  externalIdentities  ExternalIdentity[]
+  memberships         Membership[]
+  StaffInvitation     StaffInvitation[]
+  invitationsSent     StaffInvitation[]  @relation("InvitationInvitedBy")
+  invitationsAccepted StaffInvitation[]  @relation("InvitationAcceptedBy")
 
   @@map("users")
 }
@@ -604,4 +614,27 @@ model RoleAssignment {
   @@index([membershipId])
   @@index([businessId, siteId])
   @@map("role_assignments")
+}
+
+model StaffInvitation {
+  id           String           @id @default(cuid())
+  businessId   String
+  business     Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  roleKey      String
+  label        String // who is it for, e.g "Mary"
+  tokenHash    String           @unique
+  expiresAt    DateTime
+  status       InvitationStatus @default(PENDING)
+  invitedById  String
+  invitedBy    User             @relation("InvitationInvitedBy", fields: [invitedById], references: [id])
+  acceptedById String?
+  acceptedBy   User?            @relation("InvitationAcceptedBy", fields: [acceptedById], references: [id])
+  acceptedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  User         User?            @relation(fields: [userId], references: [id])
+  userId       String?
+
+  @@index([businessId, status])
+  @@map("staff_invitations")
 }
