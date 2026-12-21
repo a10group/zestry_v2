@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { db } from "@/server/db";
 import { requirePermission } from "@/server/auth/guards";
@@ -10,7 +11,24 @@ const LABELS: Record<string, string> = {
   CASHIER: "Cashier",
 };
 
-export default async function TeamPage({
+export default function TeamPage({
+  params,
+}: {
+  params: Promise<{ businessId: string }>;
+}) {
+  return (
+    <main className="mx-auto max-w-md space-y-4 p-6">
+      <h1 className="text-xl font-semibold">Team</h1>
+      <Suspense
+        fallback={<p className="text-sm text-neutral-600">Loading team...</p>}
+      >
+        <TeamContent params={params} />
+      </Suspense>
+    </main>
+  );
+}
+
+async function TeamContent({
   params,
 }: {
   params: Promise<{ businessId: string }>;
@@ -38,9 +56,7 @@ export default async function TeamPage({
   });
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Team</h1>
-
+    <>
       <section className="space-y-2">
         <h2 className="font-medium">Invite someone</h2>
         <InviteForm businessId={business.id} roles={roles} />
@@ -79,6 +95,6 @@ export default async function TeamPage({
       <Link href={`/b/${business.id}/admin`} className="text-sm underline">
         Back
       </Link>
-    </main>
+    </>
   );
 }
