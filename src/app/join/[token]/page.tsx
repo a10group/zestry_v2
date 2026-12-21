@@ -4,6 +4,8 @@ import { db } from "@/server/db";
 import { getSignedInSubject } from "@/server/auth/identity";
 import { hashToken } from "@/modules/team/invitations";
 import { acceptInvitationAction } from "@/modules/team/accept";
+import { getAuthContext } from "@/server/auth/context";
+import { redirect } from "next/navigation";
 
 const LABELS: Record<string, string> = {
   MANAGER: "Manager",
@@ -35,9 +37,20 @@ async function JoinPageContent({
       expiresAt: true,
       roleKey: true,
       label: true,
+      businessId: true,
+      acceptedById: true,
       business: { select: { name: true, status: true } },
     },
   });
+
+  if (
+    inv?.status === "ACCEPTED" &&
+    inv.acceptedById &&
+    (await getSignedInSubject())
+  ) {
+    const { user } = await getAuthContext();
+    if (user.id === inv.acceptedById) redirect(`/b/${inv.businessId}`);
+  }
 
   const valid =
     inv &&

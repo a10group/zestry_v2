@@ -13,7 +13,7 @@ export async function requireArea(businessId: string, area: Area) {
   if (!canAccess(ctx.roleKeys, area)) {
     const home = homeAreaFor(ctx.roleKeys);
     if (!home) notFound();
-    redirect(`b/${businessId}/${home}`);
+    redirect(`/b/${businessId}/${home}`);
   }
   return ctx;
 }
@@ -29,7 +29,7 @@ export async function requirePermission(
   if (!can(ctx.roleKeys, permission)) {
     const home = homeAreaFor(ctx.roleKeys);
     if (!home) notFound();
-    redirect(`b/${businessId}/${home}`);
+    redirect(`/b/${businessId}/${home}`);
   }
   return ctx;
 }
