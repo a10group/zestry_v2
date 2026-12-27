@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { db } from "@/server/db";
 import { requirePermission } from "@/server/auth/guards";
 import { setAvailabilityAction } from "@/modules/products/actions";
+import { PageHeader } from "@/components/shell/page-header";
 
 export const instant = false;
 
@@ -14,37 +15,39 @@ export default async function ProductsPage({
   const { businessId } = await params;
   const { business } = await requirePermission(businessId, "product.manage");
   const restaurant = business.vertical === "RESTAURANT";
+  const base = `/b/${business.id}/admin/products`;
 
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <div className="flex items-center justifybetween">
-        <h1 className="text-xl fontsemibold">
-          {restaurant ? "Menu" : "Products"}
-        </h1>
-        <div className="flex items-center gap-3">
-          <Link
-            href={`/b/${business.id}/admin/products/categories`}
-            className="text-sm underline"
-          >
-            Categories
-          </Link>
-          <Link
-            href={`/b/${business.id}/admin/products/new`}
-            className="rounded-lg bg-black px-3 py-1.5 text-sm text-white"
-          >
-            Add
-          </Link>
-        </div>
-      </div>
+    <>
+      <PageHeader
+        crumbs={[{ label: business.name, href: `/b/${business.id}` }]}
+        title={restaurant ? "Menu items" : "Products"}
+        action={{
+          label: restaurant ? "Add item" : "Add product",
+          href: `${base}/new`,
+        }}
+      >
+        <Link
+          href={`${base}/categories`}
+          className="text-sm underline lg:hidden"
+        >
+          Categories
+        </Link>
+      </PageHeader>
 
-      <Suspense fallback={<ProductsLoadingSkeleton />}>
-        <ProductList businessId={business.id} restaurant={restaurant} />
-      </Suspense>
+      <main className="mx-auto max-w-md space-y-4 p-6">
+        <Suspense fallback={<ProductsLoadingSkeleton />}>
+          <ProductList businessId={business.id} restaurant={restaurant} />
+        </Suspense>
 
-      <Link href={`/b/${business.id}/admin`} className="text-sm underline">
-        Back
-      </Link>
-    </main>
+        <Link
+          href={`/b/${business.id}/admin`}
+          className="text-sm underline lg:hidden"
+        >
+          Back
+        </Link>
+      </main>
+    </>
   );
 }
 
