@@ -52,7 +52,7 @@ export function Sidebar({
                 <Link
                   href={i.href}
                   aria-current={i.href === active ? "page" : undefined}
-                  className={`flex min-h-10 items-center gap-2.5 rounded-lg px-2.5${
+                  className={`flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 ${
                     i.href === active
                       ? "bg-neutral-900 text-white"
                       : "hover:bg-neutral-100"

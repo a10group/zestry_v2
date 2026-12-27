@@ -1,13 +1,28 @@
+import React, { Suspense } from "react";
 import { requireBusinessContext } from "@/server/auth/context";
 import { can } from "@/modules/authorization/permissions";
 import { Sidebar, type NavGroup } from "@/components/shell/sidebar";
 
-// Shows navigation only. Every page still does its own permission check.
-export default async function BusinessLayout({
+export default function BusinessLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
+  params: Promise<{ businessId: string }>;
+}) {
+  return (
+    <div className="flex min-h-dvh">
+      <Suspense fallback={<SidebarSkeleton />}>
+        <SidebarLoader params={params} />
+      </Suspense>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
+
+async function SidebarLoader({
+  params,
+}: {
   params: Promise<{ businessId: string }>;
 }) {
   const { businessId } = await params;
@@ -50,10 +65,14 @@ export default async function BusinessLayout({
     });
   }
 
+  return <Sidebar businessName={business.name} groups={groups} />;
+}
+
+function SidebarSkeleton() {
   return (
-    <div className="flex min-h-dvh">
-      <Sidebar businessName={business.name} groups={groups} />
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <aside
+      aria-hidden="true"
+      className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-neutral-200 bg-white lg:block"
+    />
   );
 }
