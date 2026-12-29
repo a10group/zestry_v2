@@ -58,10 +58,15 @@ async function NavShellLoader({
   }
 
   if (can(roleKeys, "admin.access")) {
+    const items: NavGroup["items"] = [
+      { href: `${base}/admin`, label: "Home", icon: "home" },
+    ];
+    if (can(roleKeys, "team.manage")) {
+      items.push({ href: `${base}/admin/team`, label: "Team", icon: "team" });
+    }
     groups.push({
       label: "Business",
-      // Home is exactly /admin; deeper admin pages match their own longer links.
-      items: [{ href: `${base}/admin`, label: "Home", icon: "home" }],
+      items,
     });
   }
 

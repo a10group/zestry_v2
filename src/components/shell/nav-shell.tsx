@@ -12,12 +12,13 @@ const ICONS = {
   categories: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
   menu: "M4 6h16M4 12h16M4 18h16",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  team: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21v-2a5 5 0 015-5h4a5 5 0 015 5v2M17 4a4 4 0 010 7M22 21v-2a5 5 0 00-4-5",
 };
 
 type Item = {
   href: string;
   label: string;
-  icon: "checkout" | "home" | "items" | "categories";
+  icon: "checkout" | "home" | "items" | "categories" | "team";
 };
 export type NavGroup = { label: string; items: Item[] };
 

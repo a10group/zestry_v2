@@ -119,6 +119,16 @@ async function TeamContent({
 
   return (
     <>
+      <div className="p-1 lg:hidden">
+        <Link
+          href={`/b/${business.id}/admin`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Admin
+        </Link>
+      </div>
+
       <section className={cardClass}>
         <h2 className="text-sm font-semibold text-white">Invite someone</h2>
         <InviteForm businessId={business.id} roles={roles} />
@@ -213,16 +223,6 @@ async function TeamContent({
           })}
         </ul>
       </section>
-
-      <div className="pt-1 lg:hidden">
-        <Link
-          href={`/b/${business.id}/admin`}
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Admin
-        </Link>
-      </div>
     </>
   );
 }
