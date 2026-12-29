@@ -1,8 +1,9 @@
 import React, { Suspense } from "react";
 import { requireBusinessContext } from "@/server/auth/context";
 import { can } from "@/modules/authorization/permissions";
-import { Sidebar, type NavGroup } from "@/components/shell/sidebar";
+import { NavShell, type NavGroup } from "@/components/shell/nav-shell";
 
+// Shows navigation only. Every page still does its own permission check.
 export default function BusinessLayout({
   children,
   params,
@@ -11,19 +12,18 @@ export default function BusinessLayout({
   params: Promise<{ businessId: string }>;
 }) {
   return (
-    <div className="flex min-h-dvh">
-      <Suspense fallback={<SidebarSkeleton />}>
-        <SidebarLoader params={params} />
-      </Suspense>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <Suspense fallback={<NavShellSkeleton>{children}</NavShellSkeleton>}>
+      <NavShellLoader params={params}>{children}</NavShellLoader>
+    </Suspense>
   );
 }
 
-async function SidebarLoader({
+async function NavShellLoader({
   params,
+  children,
 }: {
   params: Promise<{ businessId: string }>;
+  children: React.ReactNode;
 }) {
   const { businessId } = await params;
   const { business, roleKeys } = await requireBusinessContext(businessId);
@@ -65,14 +65,27 @@ async function SidebarLoader({
     });
   }
 
-  return <Sidebar businessName={business.name} groups={groups} />;
+  return (
+    <NavShell businessName={business.name} groups={groups}>
+      {children}
+    </NavShell>
+  );
 }
 
-function SidebarSkeleton() {
+function NavShellSkeleton({ children }: { children: React.ReactNode }) {
   return (
-    <aside
-      aria-hidden="true"
-      className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-neutral-200 bg-white lg:block"
-    />
+    <div className="flex min-h-dvh">
+      <aside
+        aria-hidden="true"
+        className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-neutral-200 bg-white lg:block"
+      />
+      <aside
+        aria-hidden="true"
+        className="sticky top-0 hidden h-dvh w-16 shrink-0 border-r border-neutral-200 bg-white md:block lg:hidden"
+      />
+      <div className="min-w-0 flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        {children}
+      </div>
+    </div>
   );
 }

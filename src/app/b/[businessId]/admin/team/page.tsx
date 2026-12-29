@@ -76,7 +76,7 @@ async function TeamContent({
               <div>
                 <p className="font-medium">{i.label}</p>
                 <p className="text-sm text-neutral-600">
-                  {LABELS[i.roleKey] ?? i.roleKey} · expires{" "}
+                  {LABELS[i.roleKey] ?? i.roleKey} · expires
                   {i.expiresAt.toLocaleDateString("en-GB")}
                 </p>
               </div>

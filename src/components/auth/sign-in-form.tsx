@@ -157,7 +157,7 @@ export function SignInForm({ next = "/hub" }: { next?: string }) {
               Verify this device
             </h1>
             <p className="mt-1 text-sm text-neutral-400">
-              We sent a 6-digit code to your{" "}
+              We sent a 6-digit code to your
               <span className="text-neutral-200">
                 {channel === "email" ? "email" : "phone"}
               </span>
