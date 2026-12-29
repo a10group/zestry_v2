@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { db } from "@/server/db";
 import { requirePermission } from "@/server/auth/guards";
 import { rolesInvitableBy } from "@/modules/team/invitations";
@@ -17,6 +18,12 @@ const LABELS: Record<string, string> = {
   CASHIER: "Cashier",
 };
 
+const cardClass =
+  "rounded-2xl border border-[#1E312B] bg-[#111916] p-5 space-y-3";
+const rowClass = "rounded-xl border border-[#243831] bg-[#0D1412] p-3.5";
+const dangerBtnClass =
+  "shrink-0 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-1.5 text-xs font-medium text-red-300 transition-colors hover:bg-red-500/20 hover:text-red-200";
+
 export default function TeamPage({
   params,
 }: {
@@ -30,14 +37,22 @@ export default function TeamPage({
         <TeamHeader params={params} />
       </Suspense>
 
-      <main className="mx-auto max-w-md space-y-4 p-6">
-        <Suspense
-          fallback={<p className="text-sm text-neutral-600">Loading team...</p>}
-        >
+      <main className="w-full max-w-2xl space-y-5 p-4 lg:p-6">
+        <Suspense fallback={<TeamSkeleton />}>
           <TeamContent params={params} />
         </Suspense>
       </main>
     </>
+  );
+}
+
+function TeamSkeleton() {
+  return (
+    <div className="animate-pulse space-y-4">
+      <div className="h-36 rounded-2xl border border-[#1E312B] bg-[#111916]" />
+      <div className="h-28 rounded-2xl border border-[#1E312B] bg-[#111916]" />
+      <div className="h-44 rounded-2xl border border-[#1E312B] bg-[#111916]" />
+    </div>
   );
 }
 
@@ -107,43 +122,58 @@ async function TeamContent({
 
   return (
     <>
-      <section className="space-y-2">
-        <h2 className="font-medium">Invite someone</h2>
+      <section className={cardClass}>
+        <h2 className="text-sm font-semibold text-white">Invite someone</h2>
         <InviteForm businessId={business.id} roles={roles} />
       </section>
 
-      <section className="space-y-2">
-        <h2 className="font-medium">Waiting to join</h2>
-        {pending.length === 0 && (
-          <p className="text-sm text-neutral-600">No pending invites.</p>
+      <section className={cardClass}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-white">Waiting to join</h2>
+          {pending.length > 0 && (
+            <span className="rounded-md border border-[#243831] bg-[#0D1412] px-2 py-0.5 text-xs tabular-nums text-neutral-400">
+              {pending.length}
+            </span>
+          )}
+        </div>
+
+        {pending.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-[#243831] bg-[#0D1412] p-4 text-center text-sm text-neutral-400">
+            No pending invites.
+          </p>
+        ) : (
+          <ul className="space-y-2">
+            {pending.map((i) => (
+              <li
+                key={i.id}
+                className={`${rowClass} flex items-center justify-between gap-3`}
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-white">{i.label}</p>
+                  <p className="mt-0.5 text-xs text-neutral-400">
+                    {LABELS[i.roleKey] ?? i.roleKey} · expires{" "}
+                    {i.expiresAt.toLocaleDateString("en-GB")}
+                  </p>
+                </div>
+                <form action={revokeInvitationAction}>
+                  <input type="hidden" name="businessId" value={business.id} />
+                  <input type="hidden" name="invitationId" value={i.id} />
+                  <button className={dangerBtnClass}>Revoke</button>
+                </form>
+              </li>
+            ))}
+          </ul>
         )}
-        <ul className="space-y-2">
-          {pending.map((i) => (
-            <li
-              key={i.id}
-              className="flex items-center justify-between rounded-lg border p-3"
-            >
-              <div>
-                <p className="font-medium">{i.label}</p>
-                <p className="text-sm text-neutral-600">
-                  {LABELS[i.roleKey] ?? i.roleKey} · expires{" "}
-                  {i.expiresAt.toLocaleDateString("en-GB")}
-                </p>
-              </div>
-              <form action={revokeInvitationAction}>
-                <input type="hidden" name="businessId" value={business.id} />
-                <input type="hidden" name="invitationId" value={i.id} />
-                <button className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-700">
-                  Revoke
-                </button>
-              </form>
-            </li>
-          ))}
-        </ul>
       </section>
 
-      <section className="space-y-2">
-        <h2 className="font-medium">Members</h2>
+      <section className={cardClass}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-white">Members</h2>
+          <span className="rounded-md border border-[#243831] bg-[#0D1412] px-2 py-0.5 text-xs tabular-nums text-neutral-400">
+            {members.length}
+          </span>
+        </div>
+
         <ul className="space-y-2">
           {members.map((m) => {
             const keys = m.roleAssignments
@@ -153,21 +183,30 @@ async function TeamContent({
             const canManage =
               !isMe && !keys.some((k) => !allowedKeys.includes(k));
             return (
-              <li key={m.id} className="space-y-2 rounded-lg border p-3">
-                <div>
-                  <p className="font-medium">
-                    {m.displayName}
-                    {isMe && " (you)"}
-                  </p>
-                  <p className="text-sm text-neutral-600">
-                    {primaryRoleLabel(keys)}
-                  </p>
+              <li key={m.id} className={`${rowClass} space-y-3`}>
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="truncate font-medium text-white">
+                        {m.displayName}
+                      </p>
+                      {isMe && (
+                        <span className="rounded-md bg-lime-400/15 px-1.5 py-0.5 text-[11px] font-medium text-lime-300">
+                          You
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-0.5 text-xs text-neutral-400">
+                      {primaryRoleLabel(keys)}
+                    </p>
+                  </div>
                 </div>
+
                 {canManage && (
-                  <div className="flex gap-2">
+                  <div className="flex items-center gap-2 border-t border-[#1E312B] pt-3">
                     <form
                       action={changeRoleAction}
-                      className="flex flex-1 gap-2"
+                      className="flex min-w-0 flex-1 gap-2"
                     >
                       <input
                         type="hidden"
@@ -178,7 +217,7 @@ async function TeamContent({
                       <select
                         name="roleKey"
                         defaultValue={keys[0]}
-                        className="min-w-0 flex-1 rounded-lg border px-3 py-1.5 text-sm"
+                        className="min-w-0 flex-1 rounded-lg border border-[#243831] bg-[#111916] px-3 py-1.5 text-xs text-white transition-colors focus:border-lime-400 focus:outline-none focus:ring-2 focus:ring-lime-400/20 [color-scheme:dark]"
                       >
                         {roles.map((r) => (
                           <option key={r.key} value={r.key}>
@@ -186,7 +225,7 @@ async function TeamContent({
                           </option>
                         ))}
                       </select>
-                      <button className="rounded-lg border px-3 py-1.5 text-sm">
+                      <button className="shrink-0 rounded-lg border border-[#2C453C] bg-[#15221D] px-3 py-1.5 text-xs font-medium text-white transition-colors hover:border-lime-400/50 hover:text-lime-300">
                         Save
                       </button>
                     </form>
@@ -197,9 +236,7 @@ async function TeamContent({
                         value={business.id}
                       />
                       <input type="hidden" name="membershipId" value={m.id} />
-                      <button className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-700">
-                        Disable
-                      </button>
+                      <button className={dangerBtnClass}>Disable</button>
                     </form>
                   </div>
                 )}
@@ -209,12 +246,15 @@ async function TeamContent({
         </ul>
       </section>
 
-      <Link
-        href={`/b/${business.id}/admin`}
-        className="text-sm underline lg:hidden"
-      >
-        Back
-      </Link>
+      <div className="pt-1 lg:hidden">
+        <Link
+          href={`/b/${business.id}/admin`}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Admin
+        </Link>
+      </div>
     </>
   );
 }
