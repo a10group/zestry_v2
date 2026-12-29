@@ -74,18 +74,47 @@ async function NavShellLoader({
 
 function NavShellSkeleton({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh">
+    <div className="flex min-h-dvh bg-[#0B0F0E] font-sans text-white">
+      {/* Desktop sidebar skeleton */}
       <aside
         aria-hidden="true"
-        className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-neutral-200 bg-white lg:block"
-      />
+        className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-[#1E312B] bg-[#111916] px-3 py-4 lg:block"
+      >
+        <div className="animate-pulse space-y-5">
+          <div className="flex items-center gap-2.5 border-b border-[#1E312B] px-2.5 pb-4">
+            <div className="h-8 w-8 rounded-lg bg-[#1A2823]" />
+            <div className="space-y-1.5">
+              <div className="h-3.5 w-16 rounded bg-[#1A2823]" />
+              <div className="h-2.5 w-24 rounded bg-[#1A2823]" />
+            </div>
+          </div>
+          <div className="space-y-2 px-1">
+            <div className="h-2.5 w-12 rounded bg-[#1A2823]" />
+            <div className="h-11 w-full rounded-lg bg-[#0D1412]" />
+            <div className="h-11 w-full rounded-lg bg-[#0D1412]" />
+          </div>
+        </div>
+      </aside>
+
+      {/* Tablet icon rail skeleton */}
       <aside
         aria-hidden="true"
-        className="sticky top-0 hidden h-dvh w-16 shrink-0 border-r border-neutral-200 bg-white md:block lg:hidden"
-      />
+        className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col items-center gap-2 border-r border-[#1E312B] bg-[#111916] py-3 md:flex lg:hidden"
+      >
+        <div className="mb-2 size-11 animate-pulse rounded-lg bg-[#1A2823]" />
+        <div className="size-11 animate-pulse rounded-lg bg-[#0D1412]" />
+        <div className="size-11 animate-pulse rounded-lg bg-[#0D1412]" />
+      </aside>
+
       <div className="min-w-0 flex-1 pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0">
         {children}
       </div>
+
+      {/* Mobile bottom tab bar skeleton */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-x-0 bottom-0 z-20 flex h-[calc(3.5rem+env(safe-area-inset-bottom))] border-t border-[#1E312B] bg-[#111916] pb-[env(safe-area-inset-bottom)] md:hidden"
+      />
     </div>
   );
 }

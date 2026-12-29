@@ -50,7 +50,7 @@ export function MenuButton() {
       type="button"
       onClick={open}
       aria-label="Open menu"
-      className="-ml-2 grid size-11 place-items-center md:hidden"
+      className="-ml-2 grid size-11 place-items-center rounded-lg text-neutral-300 transition-colors hover:bg-[#1A2823] hover:text-white md:hidden"
     >
       <Icon name="menu" />
     </button>
@@ -94,10 +94,10 @@ export function NavShell({
       <Link
         href={i.href}
         aria-current={i.href === active ? "page" : undefined}
-        className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 ${
+        className={`flex min-h-11 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors ${
           i.href === active
-            ? "bg-neutral-900 text-white"
-            : "hover:bg-neutral-100"
+            ? "bg-lime-400 font-semibold text-[#0B0F0E]"
+            : "text-neutral-300 hover:bg-[#1A2823] hover:text-white"
         }`}
       >
         <Icon name={i.icon} />
@@ -107,8 +107,11 @@ export function NavShell({
   );
 
   const account = (
-    <div className="flex flex-col items-start gap-3 px-2.5">
-      <Link href="/hub?all=1" className="underline">
+    <div className="flex flex-col items-start gap-3 border-t border-[#1E312B] px-2.5 pt-4">
+      <Link
+        href="/hub?all=1"
+        className="text-sm font-medium text-neutral-300 transition-colors hover:text-lime-400"
+      >
         Switch business
       </Link>
       <SignOutButton />
@@ -116,35 +119,44 @@ export function NavShell({
   );
 
   const fullNav = (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto px-3 py-4">
-      <div className="px-2.5">
-        <p className="text-xl font-bold">Zestry</p>
-        <p className="text-neutral-600">{businessName}</p>
+    <div className="flex h-full flex-col gap-5 overflow-y-auto px-3 py-4">
+      <div className="flex items-center gap-2.5 border-b border-[#1E312B] px-2.5 pb-4">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-lime-400 text-sm font-bold text-[#0B0F0E]">
+          Z
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm font-semibold leading-tight text-white">
+            Zestry
+          </p>
+          <p className="truncate text-xs text-neutral-400">{businessName}</p>
+        </div>
       </div>
+
       {groups.map((g) => (
         <div key={g.label}>
-          <p className="px-2.5 pb-1 text-xs font-semibold text-neutral-500">
+          <p className="px-2.5 pb-1.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
             {g.label}
           </p>
-          <ul className="space-y-0.5">{g.items.map(row)}</ul>
+          <ul className="space-y-1">{g.items.map(row)}</ul>
         </div>
       ))}
+
       <div className="mt-auto">{account}</div>
     </div>
   );
 
   const tab =
-    "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs";
+    "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 text-xs transition-colors";
   const tabState = (on: boolean) =>
-    on ? "font-bold text-neutral-900" : "text-neutral-500";
+    on ? "font-semibold text-lime-400" : "text-neutral-400 hover:text-white";
 
   return (
     <OpenMenu.Provider value={openDrawer}>
-      <div className="flex min-h-dvh">
+      <div className="flex min-h-dvh bg-[#0B0F0E] font-sans text-white">
         {/* Desktop: full sidebar */}
         <nav
           aria-label="Main"
-          className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-neutral-200 bg-white text-sm text-neutral-900 lg:block"
+          className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-[#1E312B] bg-[#111916] text-sm text-white lg:block"
         >
           {fullNav}
         </nav>
@@ -152,13 +164,13 @@ export function NavShell({
         {/* Tablet: icon rail */}
         <nav
           aria-label="Main"
-          className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-neutral-200 bg-white py-2 text-neutral-900 md:flex lg:hidden"
+          className="sticky top-0 hidden h-dvh w-16 shrink-0 flex-col items-center gap-1.5 overflow-y-auto border-r border-[#1E312B] bg-[#111916] py-3 text-white md:flex lg:hidden"
         >
           <button
             type="button"
             onClick={openDrawer}
             aria-label="Open full menu"
-            className="mb-2 grid size-11 shrink-0 place-items-center rounded-lg border border-neutral-300"
+            className="mb-2 grid size-11 shrink-0 place-items-center rounded-lg border border-[#243831] bg-[#0D1412] text-neutral-300 transition-colors hover:border-[#325045] hover:text-white"
           >
             <Icon name="menu" />
           </button>
@@ -169,7 +181,11 @@ export function NavShell({
               aria-label={i.label}
               title={i.label}
               aria-current={i.href === active ? "page" : undefined}
-              className={`grid size-11 shrink-0 place-items-center rounded-lg ${i.href === active ? "bg-neutral-900 text-white" : ""}`}
+              className={`grid size-11 shrink-0 place-items-center rounded-lg transition-colors ${
+                i.href === active
+                  ? "bg-lime-400 text-[#0B0F0E]"
+                  : "text-neutral-400 hover:bg-[#1A2823] hover:text-white"
+              }`}
             >
               <Icon name={i.icon} />
             </Link>
@@ -183,7 +199,7 @@ export function NavShell({
         {/* Mobile: bottom tabs */}
         <nav
           aria-label="Tabs"
-          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-20 flex border-t border-[#1E312B] bg-[#111916] pb-[env(safe-area-inset-bottom)] md:hidden"
         >
           {tabs.map((i) => (
             <Link
@@ -211,7 +227,7 @@ export function NavShell({
           ref={drawer}
           onClick={closeOnTap}
           aria-label="Menu"
-          className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 -translate-x-full bg-white p-0 text-sm text-neutral-900 transition-[translate,overlay,display] transition-discrete duration-150 backdrop:bg-black/40 open:translate-x-0 open:duration-200 motion-reduce:transition-none starting:open:-translate-x-full"
+          className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 -translate-x-full border-r border-[#1E312B] bg-[#111916] p-0 text-sm text-white transition-[translate,overlay,display] transition-discrete duration-150 backdrop:bg-black/60 open:translate-x-0 open:duration-200 motion-reduce:transition-none starting:open:-translate-x-full"
         >
           {fullNav}
         </dialog>
@@ -226,16 +242,14 @@ export function NavShell({
             if (e.changedTouches[0].clientY - touchY.current > 60)
               sheet.current?.close();
           }}
-          className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none translate-y-full rounded-t-2xl bg-white p-0 text-sm text-neutral-900 transition-[translate,overlay,display] transition-discrete duration-150 backdrop:bg-black/40 open:translate-y-0 open:duration-200 motion-reduce:transition-none starting:open:translate-y-full"
+          className="fixed inset-x-0 bottom-0 top-auto m-0 w-full max-w-none translate-y-full rounded-t-2xl border-t border-[#1E312B] bg-[#111916] p-0 text-sm text-white transition-[translate,overlay,display] transition-discrete duration-150 backdrop:bg-black/60 open:translate-y-0 open:duration-200 motion-reduce:transition-none starting:open:translate-y-full"
         >
           <div className="space-y-3 px-3 pt-2 pb-6">
             <div
               aria-hidden="true"
-              className="mx-auto h-1 w-9 rounded-full bg-neutral-300"
+              className="mx-auto h-1 w-9 rounded-full bg-[#2C453C]"
             />
-            {rest.length > 0 && (
-              <ul className="space-y-0.5">{rest.map(row)}</ul>
-            )}
+            {rest.length > 0 && <ul className="space-y-1">{rest.map(row)}</ul>}
             {account}
           </div>
         </dialog>

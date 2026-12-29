@@ -14,8 +14,8 @@ export function PageHeader({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-neutral-200 bg-white px-4 text-neutral-900 lg:px-6">
-      <div className="flex min-w-0 items-center gap-1">
+    <header className="sticky top-0 z-10 flex h-14 items-center justify-between gap-3 border-b border-[#1E312B] bg-[#111916]/95 px-4 text-white backdrop-blur-sm lg:px-6">
+      <div className="flex min-w-0 items-center gap-1.5">
         <MenuButton />
         <nav
           aria-label="Breadcrumb"
@@ -24,19 +24,27 @@ export function PageHeader({
           {crumbs.map((c) => (
             <span
               key={c.label}
-              className="hidden gap-2 text-neutral-500 sm:flex"
+              className="hidden items-center gap-2 text-neutral-400 sm:flex"
             >
               {c.href ? (
-                <Link href={c.href} className="hover:underline">
+                <Link
+                  href={c.href}
+                  className="transition-colors hover:text-lime-400"
+                >
                   {c.label}
                 </Link>
               ) : (
                 c.label
               )}
-              <span aria-hidden="true">/</span>
+              <span aria-hidden="true" className="text-[#325045]">
+                /
+              </span>
             </span>
           ))}
-          <h1 aria-current="page" className="truncate text-base font-semibold">
+          <h1
+            aria-current="page"
+            className="truncate text-base font-semibold tracking-tight text-white"
+          >
             {title}
           </h1>
         </nav>
@@ -47,7 +55,7 @@ export function PageHeader({
         {action && (
           <Link
             href={action.href}
-            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm text-white"
+            className="rounded-lg bg-lime-400 px-4 py-2 text-sm font-semibold text-[#0B0F0E] transition-colors hover:bg-lime-300"
           >
             {action.label}
           </Link>
