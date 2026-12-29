@@ -5,6 +5,12 @@ import { requirePermission } from "@/server/auth/guards";
 import { rolesInvitableBy } from "@/modules/team/invitations";
 import { revokeInvitationAction } from "@/modules/team/actions";
 import { InviteForm } from "@/components/team/invite-form";
+import { primaryRoleLabel } from "@/modules/authorization/roles";
+import {
+  changeRoleAction,
+  disableMemberAction,
+} from "@/modules/team/member-actions";
+import { PageHeader } from "@/components/shell/page-header";
 
 const LABELS: Record<string, string> = {
   MANAGER: "Manager",
@@ -17,14 +23,40 @@ export default function TeamPage({
   params: Promise<{ businessId: string }>;
 }) {
   return (
-    <main className="mx-auto max-w-md space-y-4 p-6">
-      <h1 className="text-xl font-semibold">Team</h1>
+    <>
       <Suspense
-        fallback={<p className="text-sm text-neutral-600">Loading team...</p>}
+        fallback={<PageHeader crumbs={[{ label: "Admin" }]} title="Team" />}
       >
-        <TeamContent params={params} />
+        <TeamHeader params={params} />
       </Suspense>
-    </main>
+
+      <main className="mx-auto max-w-md space-y-4 p-6">
+        <Suspense
+          fallback={<p className="text-sm text-neutral-600">Loading team...</p>}
+        >
+          <TeamContent params={params} />
+        </Suspense>
+      </main>
+    </>
+  );
+}
+
+async function TeamHeader({
+  params,
+}: {
+  params: Promise<{ businessId: string }>;
+}) {
+  const { businessId } = await params;
+  const { business } = await requirePermission(businessId, "team.manage");
+
+  return (
+    <PageHeader
+      crumbs={[
+        { label: business.name, href: `/b/${business.id}` },
+        { label: "Admin", href: `/b/${business.id}/admin` },
+      ]}
+      title="Team"
+    />
   );
 }
 
@@ -34,15 +66,20 @@ async function TeamContent({
   params: Promise<{ businessId: string }>;
 }) {
   const { businessId } = await params;
-  const { business, roleKeys } = await requirePermission(
+  const { business, user, roleKeys } = await requirePermission(
     businessId,
     "team.manage",
   );
 
-  const roles = rolesInvitableBy(roleKeys).map((k) => ({
-    key: k,
-    label: LABELS[k] ?? k,
-  }));
+  const isRole = (k: string): k is "MANAGER" | "CASHIER" =>
+    k === "MANAGER" || k === "CASHIER";
+
+  const roles = rolesInvitableBy(roleKeys)
+    .filter(isRole)
+    .map((k) => ({
+      key: k,
+      label: LABELS[k] ?? k,
+    }));
 
   const pending = await db.staffInvitation.findMany({
     where: {
@@ -54,6 +91,19 @@ async function TeamContent({
     take: 50,
     select: { id: true, label: true, roleKey: true, expiresAt: true },
   });
+
+  const members = await db.membership.findMany({
+    where: { businessId: business.id, status: "ACTIVE" },
+    orderBy: { createdAt: "asc" },
+    take: 100,
+    select: {
+      id: true,
+      userId: true,
+      displayName: true,
+      roleAssignments: { select: { roleKey: true, siteId: true } },
+    },
+  });
+  const allowedKeys: string[] = roles.map((r) => r.key);
 
   return (
     <>
@@ -76,7 +126,7 @@ async function TeamContent({
               <div>
                 <p className="font-medium">{i.label}</p>
                 <p className="text-sm text-neutral-600">
-                  {LABELS[i.roleKey] ?? i.roleKey} · expires
+                  {LABELS[i.roleKey] ?? i.roleKey} · expires{" "}
                   {i.expiresAt.toLocaleDateString("en-GB")}
                 </p>
               </div>
@@ -92,7 +142,77 @@ async function TeamContent({
         </ul>
       </section>
 
-      <Link href={`/b/${business.id}/admin`} className="text-sm underline">
+      <section className="space-y-2">
+        <h2 className="font-medium">Members</h2>
+        <ul className="space-y-2">
+          {members.map((m) => {
+            const keys = m.roleAssignments
+              .filter((r) => r.siteId === null)
+              .map((r) => r.roleKey);
+            const isMe = m.userId === user.id;
+            const canManage =
+              !isMe && !keys.some((k) => !allowedKeys.includes(k));
+            return (
+              <li key={m.id} className="space-y-2 rounded-lg border p-3">
+                <div>
+                  <p className="font-medium">
+                    {m.displayName}
+                    {isMe && " (you)"}
+                  </p>
+                  <p className="text-sm text-neutral-600">
+                    {primaryRoleLabel(keys)}
+                  </p>
+                </div>
+                {canManage && (
+                  <div className="flex gap-2">
+                    <form
+                      action={changeRoleAction}
+                      className="flex flex-1 gap-2"
+                    >
+                      <input
+                        type="hidden"
+                        name="businessId"
+                        value={business.id}
+                      />
+                      <input type="hidden" name="membershipId" value={m.id} />
+                      <select
+                        name="roleKey"
+                        defaultValue={keys[0]}
+                        className="min-w-0 flex-1 rounded-lg border px-3 py-1.5 text-sm"
+                      >
+                        {roles.map((r) => (
+                          <option key={r.key} value={r.key}>
+                            {r.label}
+                          </option>
+                        ))}
+                      </select>
+                      <button className="rounded-lg border px-3 py-1.5 text-sm">
+                        Save
+                      </button>
+                    </form>
+                    <form action={disableMemberAction}>
+                      <input
+                        type="hidden"
+                        name="businessId"
+                        value={business.id}
+                      />
+                      <input type="hidden" name="membershipId" value={m.id} />
+                      <button className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-700">
+                        Disable
+                      </button>
+                    </form>
+                  </div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <Link
+        href={`/b/${business.id}/admin`}
+        className="text-sm underline lg:hidden"
+      >
         Back
       </Link>
     </>
